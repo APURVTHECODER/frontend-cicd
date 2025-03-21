@@ -1,0 +1,12 @@
+# Ignore environment files (secrets)
+.env
+
+# Node.js dependencies
+node_modules/
+dist/
+
+# Logs and system files
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+.DS_Store
