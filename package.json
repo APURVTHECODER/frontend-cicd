@@ -11,6 +11,7 @@
     "server": "node server/index.js"
   },
   "dependencies": {
+    "@nivo/treemap": "^0.88.0",
     "axios": "^1.6.7",
     "bull": "^4.12.2",
     "cors": "^2.8.5",
