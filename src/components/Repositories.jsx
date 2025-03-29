@@ -1,20 +1,21 @@
 import React, { useState } from "react";
-import { Trash2, Star, Eye, GitBranch, Search } from "lucide-react";
-import Dialog from "./Dialog";
+import { Trash2, Star, Eye, GitBranch, Search, Key } from "lucide-react";
 
 const Repositories = ({ repos, fetchRepoDetailsData, handleDeleteRepo }) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [repoToDelete, setRepoToDelete] = useState(null);
   const [searchQuery, setSearchQuery] = useState(""); // 🔍 Search Query
+  const [patToken, setPatToken] = useState(""); // New state for PAT token
 
   const confirmDelete = (repoName) => {
     setRepoToDelete(repoName);
+    setPatToken(""); // Reset token input when opening dialog
     setDialogOpen(true);
   };
 
   const handleConfirmDelete = () => {
-    if (repoToDelete) {
-      handleDeleteRepo(repoToDelete);
+    if (repoToDelete && patToken) {
+      handleDeleteRepo(repoToDelete, patToken); // Pass token to delete function
       setDialogOpen(false);
     }
   };
@@ -136,13 +137,57 @@ const Repositories = ({ repos, fetchRepoDetailsData, handleDeleteRepo }) => {
         </div>
       )}
 
-      <Dialog
-        isOpen={dialogOpen}
-        title="Confirm Deletion"
-        message={`Are you sure you want to delete the repository "${repoToDelete}"?`}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setDialogOpen(false)}
-      />
+      {/* Custom PAT Token Dialog */}
+      {dialogOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900 flex items-center">
+                <Key className="h-5 w-5 text-indigo-600 mr-2" />
+                PAT Token Required
+              </h3>
+            </div>
+            
+            <div className="px-6 py-4">
+              <p className="text-sm text-gray-600 mb-4">
+                Please enter your Personal Access Token to delete repository "{repoToDelete}".
+              </p>
+              
+              <div className="mt-4">
+                <label htmlFor="pat-token" className="block text-sm font-medium text-gray-700 mb-1">
+                  PAT Token
+                </label>
+                <input
+                  type="password"
+                  id="pat-token"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  placeholder="Enter your GitHub PAT token"
+                  value={patToken}
+                  onChange={(e) => setPatToken(e.target.value)}
+                />
+              </div>
+            </div>
+            
+            <div className="px-6 py-4 bg-gray-50 flex justify-end space-x-3 rounded-b-lg">
+              <button
+                type="button"
+                className="inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                onClick={() => setDialogOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:text-sm"
+                onClick={handleConfirmDelete}
+                disabled={!patToken}
+              >
+                Delete Repository
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
