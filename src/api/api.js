@@ -51,7 +51,31 @@ export const deleteRepo = async (repoName, patToken) => {
 };
 
 
+// In api.js
+export const createRepo = async (repoName, repoDescription, privateRepo = false) => {
+  try {
+    console.log(`📝 Creating repository: ${API_URL}/create-repo`);
+    const response = await fetch(`${API_URL}/create-repo`, {
+      method: "POST",
+      credentials: "include", // Include session cookies
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repoName, repoDescription, privateRepo }),
+    });
 
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("❌ Error Response:", errorText);
+      throw new Error(`Failed to create repository: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    console.log(`✅ Repository '${repoName}' created successfully:`, data);
+    return data;
+  } catch (error) {
+    console.error("❌ Error creating repository:", error);
+    throw error;
+  }
+};
 
 
 export const fetchPipelines = async (branch) => {
