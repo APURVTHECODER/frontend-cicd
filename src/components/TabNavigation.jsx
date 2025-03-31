@@ -1,54 +1,49 @@
 import React from "react";
-import { Activity, Github, Play, Share2, MessageSquare } from "lucide-react";
 
 const TabNavigation = ({ activeTab, setActiveTab }) => {
+  const tabs = [
+    { id: "pipelines", label: "Pipelines" },
+    { id: "deployments", label: "Deployments" },
+    { id: "repos", label: "Repositories" },
+    { id: "slack", label: "Slack Channels" }, // New Slack tab
+    { id: "githubai", label: "GitHub AI" },
+  ];
+
   return (
-    <div className="flex space-x-1 rounded-xl bg-indigo-100 p-1 mb-6">
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "pipelines" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("pipelines")}
-      >
-        <Activity className="h-4 w-4 mr-2" />
-        Pipelines
-      </button>
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "repos" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("repos")}
-      >
-        <Github className="h-4 w-4 mr-2" />
-        Repositories
-      </button>
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "deployments" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("deployments")}
-      >
-        <Play className="h-4 w-4 mr-2" />
-        Deployments
-      </button>
-      {/* <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "dependencyGraph" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("dependencyGraph")}
-      >
-        <Share2 className="h-4 w-4 mr-2" />
-        Dependency Graph
-      </button> */}
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "githubai" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("githubai")}
-      >
-        <MessageSquare className="h-4 w-4 mr-2" />
-        GitHub AI
-      </button>
+    <div className="mb-6">
+      <div className="sm:hidden">
+        <select
+          id="tabs"
+          name="tabs"
+          className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+          value={activeTab}
+          onChange={(e) => setActiveTab(e.target.value)}
+        >
+          {tabs.map((tab) => (
+            <option key={tab.id} value={tab.id}>
+              {tab.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="hidden sm:block">
+        <nav className="flex space-x-4" aria-label="Tabs">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`${
+                activeTab === tab.id
+                  ? "bg-indigo-100 text-indigo-700"
+                  : "text-gray-500 hover:text-gray-700"
+              } px-3 py-2 font-medium text-sm rounded-md`}
+              aria-current={activeTab === tab.id ? "page" : undefined}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </div>
     </div>
   );
 };

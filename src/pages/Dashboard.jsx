@@ -5,7 +5,14 @@ import Pipelines from "../components/Pipelines";
 import Repositories from "../components/Repositories";
 import Deployments from "../components/Deployments";
 import ChatBot from "../components/Chatbot";
-import { fetchRepoDetails, fetchGitHubDeployments, fetchPipelines, deleteRepo } from "../api/api"; // ✅ Import all APIs
+import SlackChannels from "../components/SlackChannels"; // Import the new SlackChannels component
+import { 
+  fetchRepoDetails, 
+  fetchGitHubDeployments, 
+  fetchPipelines, 
+  deleteRepo,
+  fetchSlackChannels // Add this new API function
+} from "../api/api";
 
 const Dashboard = () => {
   const API_URL = import.meta.env.VITE_API_URL;
@@ -13,13 +20,16 @@ const Dashboard = () => {
   const [pipelines, setPipelines] = useState([]);
   const [deployments, setDeployments] = useState([]);
   const [repos, setRepos] = useState([]);
+  const [slackChannels, setSlackChannels] = useState([]); // New state for slack channels
   const [selectedBranch, setSelectedBranch] = useState("all");
-  const [loading, setLoading] = useState(false); 
+  const [loading, setLoading] = useState(false);
+  const [slackLoading, setSlackLoading] = useState(false); // New loading state for slack
 
   useEffect(() => {
     fetchRepoDetailsData();
     fetchPipelinesData(selectedBranch); 
     fetchDeploymentsData();
+    fetchSlackChannelsData(); // Fetch slack channels when component mounts
   }, []);
 
   // Fetch Pipelines via API.js
@@ -53,7 +63,6 @@ const Dashboard = () => {
     }
   };
   
-
   // Fetch Repo Details via API.js
   const fetchRepoDetailsData = async () => {
     try {
@@ -77,6 +86,21 @@ const Dashboard = () => {
       setDeployments(data);
     } catch (error) {
       console.error("❌ Error fetching deployments:", error);
+    }
+  };
+
+  // New function to fetch Slack channels via API.js
+  const fetchSlackChannelsData = async () => {
+    setSlackLoading(true);
+    try {
+      console.log("📡 Fetching Slack Channels...");
+      const data = await fetchSlackChannels(); // Call the API function
+      setSlackChannels(data);
+      console.log("✅ Slack Channels Data:", data);
+    } catch (error) {
+      console.error("❌ Error fetching Slack channels:", error);
+    } finally {
+      setSlackLoading(false);
     }
   };
 
@@ -114,6 +138,9 @@ const Dashboard = () => {
         {activeTab === "deployments" && <Deployments deployments={deployments} />}
         {activeTab === "repos" && <Repositories repos={repos} handleDeleteRepo={handleDeleteRepo} />}
         {activeTab === "githubai" && <ChatBot />}
+        {activeTab === "slack" && (
+          <SlackChannels channels={slackChannels} loading={slackLoading} refreshChannels={fetchSlackChannelsData} />
+        )}
       </div>
     </div>
   );
