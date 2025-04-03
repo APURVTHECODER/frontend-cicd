@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from "react";
-import Navbar from "../components/Navbar";
-import TabNavigation from "../components/TabNavigation";
-import Pipelines from "../components/Pipelines";
-import Repositories from "../components/Repositories";
-import Deployments from "../components/Deployments";
-import ChatBot from "../components/Chatbot";
-import SlackChannels from "../components/SlackChannels"; // Import the new SlackChannels component
+import Navbar from "./components/Navbar";
+import TabNavigation from "./components/TabNavigation";
+import Pipelines from "./components/Pipelines";
+import Repositories from "./components/Repositories";
+import Deployments from "./components/Deployments";
+import ChatBot from "./components/Chatbot";
+import SlackChannels from "./components/SlackChannels";
+import WebhookEventsDashboard from "./components/WebhookEventsDashboard"; // Import the WebhookEventsDashboard component
 import { 
   fetchRepoDetails, 
   fetchGitHubDeployments, 
   fetchPipelines, 
   deleteRepo,
-  fetchSlackChannels // Add this new API function
-} from "../api/api";
+  fetchSlackChannels
+} from "./api/api";
 
 const Dashboard = () => {
   const API_URL = import.meta.env.VITE_API_URL;
@@ -20,16 +21,16 @@ const Dashboard = () => {
   const [pipelines, setPipelines] = useState([]);
   const [deployments, setDeployments] = useState([]);
   const [repos, setRepos] = useState([]);
-  const [slackChannels, setSlackChannels] = useState([]); // New state for slack channels
+  const [slackChannels, setSlackChannels] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState("all");
   const [loading, setLoading] = useState(false);
-  const [slackLoading, setSlackLoading] = useState(false); // New loading state for slack
+  const [slackLoading, setSlackLoading] = useState(false);
 
   useEffect(() => {
     fetchRepoDetailsData();
     fetchPipelinesData(selectedBranch); 
     fetchDeploymentsData();
-    fetchSlackChannelsData(); // Fetch slack channels when component mounts
+    fetchSlackChannelsData();
   }, []);
 
   // Fetch Pipelines via API.js
@@ -37,7 +38,7 @@ const Dashboard = () => {
     console.log(`🔍 Fetching pipelines for branch: ${branch}`);
     setLoading(true);
     try {
-      const data = await fetchPipelines(branch); // ✅ Call from api.js
+      const data = await fetchPipelines(branch);
       console.log("✅ Pipelines Data:", data);
 
       // 🔥 Filter pipelines by branch
@@ -56,8 +57,8 @@ const Dashboard = () => {
   const handleDeleteRepo = async (repoName, patToken) => {
     try {
       console.log(`🗑️ Deleting repository: ${repoName} with PAT`);
-      await deleteRepo(repoName, patToken); // ✅ Pass PAT to deleteRepo
-      fetchRepoDetailsData(); // Refresh the repo list
+      await deleteRepo(repoName, patToken);
+      fetchRepoDetailsData();
     } catch (error) {
       console.error("❌ Error deleting repository:", error);
     }
@@ -89,12 +90,12 @@ const Dashboard = () => {
     }
   };
 
-  // New function to fetch Slack channels via API.js
+  // Function to fetch Slack channels via API.js
   const fetchSlackChannelsData = async () => {
     setSlackLoading(true);
     try {
       console.log("📡 Fetching Slack Channels...");
-      const data = await fetchSlackChannels(); // Call the API function
+      const data = await fetchSlackChannels();
       setSlackChannels(data);
       console.log("✅ Slack Channels Data:", data);
     } catch (error) {
@@ -141,6 +142,7 @@ const Dashboard = () => {
         {activeTab === "slack" && (
           <SlackChannels channels={slackChannels} loading={slackLoading} refreshChannels={fetchSlackChannelsData} />
         )}
+        {activeTab === "webhooks" && <WebhookEventsDashboard />}
       </div>
     </div>
   );

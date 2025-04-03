@@ -18,9 +18,11 @@
 
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Dashboard from "./pages/Dashboard";
+import Dashboard from "./Dashboard";
 import UnifiedSignIn from "./pages/UnifiedSignIn"; // Import the Unified Sign-In Page
 import GithubLoginPage from "./pages/GithubLoginPage"; // Import your GitHub login page
+import SlackNotifications from "./SlackNotifications"
+import WebhookEventsDashboard from "./components/WebhookEventsDashboard"
 
 function App() {
   return (

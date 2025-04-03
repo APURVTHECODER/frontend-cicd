@@ -5,45 +5,31 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
     { id: "pipelines", label: "Pipelines" },
     { id: "deployments", label: "Deployments" },
     { id: "repos", label: "Repositories" },
-    { id: "slack", label: "Slack Channels" }, // New Slack tab
+    { id: "webhooks", label: "Webhook Events" }, // Add the new tab
+    { id: "slack", label: "Slack Channels" },
     { id: "githubai", label: "GitHub AI" },
   ];
 
   return (
-    <div className="mb-6">
-      <div className="sm:hidden">
-        <select
-          id="tabs"
-          name="tabs"
-          className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-          value={activeTab}
-          onChange={(e) => setActiveTab(e.target.value)}
-        >
-          {tabs.map((tab) => (
-            <option key={tab.id} value={tab.id}>
-              {tab.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="hidden sm:block">
-        <nav className="flex space-x-4" aria-label="Tabs">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`${
+    <div className="border-b border-gray-200 mb-6">
+      <nav className="-mb-px flex space-x-8">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            className={`
+              whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm
+              ${
                 activeTab === tab.id
-                  ? "bg-indigo-100 text-indigo-700"
-                  : "text-gray-500 hover:text-gray-700"
-              } px-3 py-2 font-medium text-sm rounded-md`}
-              aria-current={activeTab === tab.id ? "page" : undefined}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-      </div>
+                  ? "border-indigo-500 text-indigo-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              }
+            `}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 };
