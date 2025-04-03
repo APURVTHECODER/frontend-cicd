@@ -34,28 +34,28 @@ const WebhookEventsDashboard = () => {
   const fetchEvents = async () => {
     setRefreshing(true);
     try {
-      const response = await fetch('http://localhost:5000/api/webhook-events', {
-        credentials: 'include', // Include session cookies
+      const response = await fetch("http://localhost:5000/api/webhook-events", {
+        credentials: "include",
         headers: {
-          'Content-Type': 'application/json'
-        }
+          "Content-Type": "application/json",
+        },
       });
-      
+  
       if (!response.ok) {
         throw new Error(`API responded with status: ${response.status}`);
       }
-      
+  
       const data = await response.json();
       setEvents(data);
-      
-      // Extract unique event types for filter
-      const types = [...new Set(data.map(event => event.type))];
+  
+      // Extract unique event types for filtering
+      const types = [...new Set(data.map((event) => event.type))];
       setEventTypes(types);
-      
+  
       setError(null);
     } catch (err) {
-      setError('Failed to fetch webhook events. Please try again later.');
-      console.error('Error fetching webhook events:', err);
+      setError("Failed to fetch webhook events. Please try again later.");
+      console.error("Error fetching webhook events:", err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -185,34 +185,54 @@ const WebhookEventsDashboard = () => {
 
   // Send message to Slack
   const sendToSlackChannel = async (event, channelId) => {
+    console.log("🔍 Debugging event data:", event);
+  
     setSendingMessage(true);
     try {
+      // Extract repository name
+      const repoName = event.repoName || event.payload?.repository?.full_name || "Unknown Repo";
+  
+      // Extract runId correctly based on event type
+      const runId = event.runId || (event.type === "check_run" ? event.payload?.check_run?.id : event.payload?.workflow_run?.id) || "";
+  
+      // Extract runType properly
+      const runType = event.runType || event.type || "";
+  
+      if (!repoName || !runId || !runType) {
+        throw new Error(`Missing required fields: repoName=${repoName}, runId=${runId}, runType=${runType}`);
+      }
+  
+      console.log("🚀 Sending Slack message for event:", { repoName, runId, runType });
+  
+      const requestBody = {
+        channelId,
+        repoName,
+        runId,
+        runType,
+        status: event.status,
+        type: event.type,
+        timestamp: event.timestamp,
+        workflowName: event.payload?.workflow_run?.name || event.payload?.check_run?.name || "Unknown Workflow",
+      };
+  
+      if (runType === "workflow_run") {
+        requestBody.workflowRunUrl = `https://github.com/${repoName}/actions/runs/${runId}`;
+      }
+  
       const response = await fetch("http://localhost:5000/api/test-slack", {
         method: "POST",
-        credentials: "include", // Ensures session cookies are sent
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          channelId,
-          eventId: event.id,
-          status: event.status,
-          type: event.type,
-          timestamp: event.timestamp,
-        }),
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(requestBody),
       });
   
       const result = await response.json();
-  
       if (!response.ok) {
         throw new Error(result.error || "Failed to send message");
       }
   
-      // Close dropdown after sending
       setShowSlackDropdown(null);
-  
-      // Show success (would typically use a toast notification)
-      alert(`Event ${event.id} sent to #${channelId} channel`);
+      alert(`Event ${runId} sent to #${channelId} channel`);
     } catch (err) {
       console.error("Error sending to Slack:", err);
       alert("Failed to send to Slack. Please try again.");
@@ -220,6 +240,7 @@ const WebhookEventsDashboard = () => {
       setSendingMessage(false);
     }
   };
+  
   
 
   // Color scheme
