@@ -23,6 +23,7 @@ import UnifiedSignIn from "./pages/UnifiedSignIn"; // Import the Unified Sign-In
 import GithubLoginPage from "./pages/GithubLoginPage"; // Import your GitHub login page
 import SlackNotifications from "./SlackNotifications"
 import WebhookEventsDashboard from "./components/WebhookEventsDashboard"
+import JiraDashboard from "./components/JiraDashboard"
 
 function App() {
   return (

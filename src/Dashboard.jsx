@@ -6,7 +6,8 @@ import Repositories from "./components/Repositories";
 import Deployments from "./components/Deployments";
 import ChatBot from "./components/Chatbot";
 import SlackChannels from "./components/SlackChannels";
-import WebhookEventsDashboard from "./components/WebhookEventsDashboard"; // Import the WebhookEventsDashboard component
+import WebhookEventsDashboard from "./components/WebhookEventsDashboard";
+import JiraDashboard from "./components/JiraDashboard"; // Import the JiraDashboard component
 import { 
   fetchRepoDetails, 
   fetchGitHubDeployments, 
@@ -143,6 +144,7 @@ const Dashboard = () => {
           <SlackChannels channels={slackChannels} loading={slackLoading} refreshChannels={fetchSlackChannelsData} />
         )}
         {activeTab === "webhooks" && <WebhookEventsDashboard />}
+        {activeTab === "jira" && <JiraDashboard />} {/* Add the JiraDashboard component */}
       </div>
     </div>
   );
