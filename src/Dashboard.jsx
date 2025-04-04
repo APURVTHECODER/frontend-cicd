@@ -1,11 +1,19 @@
 import React, { useState, useEffect } from "react";
-import Navbar from "../components/Navbar";
-import TabNavigation from "../components/TabNavigation";
-import Pipelines from "../components/Pipelines";
-import Repositories from "../components/Repositories";
-import Deployments from "../components/Deployments";
-import ChatBot from "../components/Chatbot";
-import { fetchRepoDetails, fetchGitHubDeployments, fetchPipelines, deleteRepo } from "../api/api"; // ✅ Import all APIs
+import Navbar from "./components/Navbar";
+import TabNavigation from "./components/TabNavigation";
+import Pipelines from "./components/Pipelines";
+import Repositories from "./components/Repositories";
+import Deployments from "./components/Deployments";
+import ChatBot from "./components/Chatbot";
+import SlackChannels from "./components/SlackChannels";
+import WebhookEventsDashboard from "./components/WebhookEventsDashboard"; // Import the WebhookEventsDashboard component
+import { 
+  fetchRepoDetails, 
+  fetchGitHubDeployments, 
+  fetchPipelines, 
+  deleteRepo,
+  fetchSlackChannels
+} from "./api/api";
 
 const Dashboard = () => {
   const API_URL = import.meta.env.VITE_API_URL;
@@ -13,13 +21,16 @@ const Dashboard = () => {
   const [pipelines, setPipelines] = useState([]);
   const [deployments, setDeployments] = useState([]);
   const [repos, setRepos] = useState([]);
+  const [slackChannels, setSlackChannels] = useState([]);
   const [selectedBranch, setSelectedBranch] = useState("all");
-  const [loading, setLoading] = useState(false); 
+  const [loading, setLoading] = useState(false);
+  const [slackLoading, setSlackLoading] = useState(false);
 
   useEffect(() => {
     fetchRepoDetailsData();
     fetchPipelinesData(selectedBranch); 
     fetchDeploymentsData();
+    fetchSlackChannelsData();
   }, []);
 
   // Fetch Pipelines via API.js
@@ -27,7 +38,7 @@ const Dashboard = () => {
     console.log(`🔍 Fetching pipelines for branch: ${branch}`);
     setLoading(true);
     try {
-      const data = await fetchPipelines(branch); // ✅ Call from api.js
+      const data = await fetchPipelines(branch);
       console.log("✅ Pipelines Data:", data);
 
       // 🔥 Filter pipelines by branch
@@ -46,14 +57,13 @@ const Dashboard = () => {
   const handleDeleteRepo = async (repoName, patToken) => {
     try {
       console.log(`🗑️ Deleting repository: ${repoName} with PAT`);
-      await deleteRepo(repoName, patToken); // ✅ Pass PAT to deleteRepo
-      fetchRepoDetailsData(); // Refresh the repo list
+      await deleteRepo(repoName, patToken);
+      fetchRepoDetailsData();
     } catch (error) {
       console.error("❌ Error deleting repository:", error);
     }
   };
   
-
   // Fetch Repo Details via API.js
   const fetchRepoDetailsData = async () => {
     try {
@@ -77,6 +87,21 @@ const Dashboard = () => {
       setDeployments(data);
     } catch (error) {
       console.error("❌ Error fetching deployments:", error);
+    }
+  };
+
+  // Function to fetch Slack channels via API.js
+  const fetchSlackChannelsData = async () => {
+    setSlackLoading(true);
+    try {
+      console.log("📡 Fetching Slack Channels...");
+      const data = await fetchSlackChannels();
+      setSlackChannels(data);
+      console.log("✅ Slack Channels Data:", data);
+    } catch (error) {
+      console.error("❌ Error fetching Slack channels:", error);
+    } finally {
+      setSlackLoading(false);
     }
   };
 
@@ -114,6 +139,10 @@ const Dashboard = () => {
         {activeTab === "deployments" && <Deployments deployments={deployments} />}
         {activeTab === "repos" && <Repositories repos={repos} handleDeleteRepo={handleDeleteRepo} />}
         {activeTab === "githubai" && <ChatBot />}
+        {activeTab === "slack" && (
+          <SlackChannels channels={slackChannels} loading={slackLoading} refreshChannels={fetchSlackChannelsData} />
+        )}
+        {activeTab === "webhooks" && <WebhookEventsDashboard />}
       </div>
     </div>
   );

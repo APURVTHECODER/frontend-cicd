@@ -50,7 +50,32 @@ export const deleteRepo = async (repoName, patToken) => {
   }
 };
 
+// Add this function to your existing api.js file
 
+// Existing functions (fetchRepoDetails, fetchGitHubDeployments, fetchPipelines, deleteRepo) remain unchanged
+
+// New function to fetch Slack channels
+export const fetchSlackChannels = async () => {
+  try {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/slack/channels`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',  // ✅ Ensure session cookie is sent
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Failed to fetch Slack channels');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching Slack channels:', error);
+    throw error;
+  }
+};
 // In api.js
 export const createRepo = async (repoName, repoDescription, privateRepo = false) => {
   try {

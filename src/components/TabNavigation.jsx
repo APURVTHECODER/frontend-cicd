@@ -1,54 +1,35 @@
 import React from "react";
-import { Activity, Github, Play, Share2, MessageSquare } from "lucide-react";
 
 const TabNavigation = ({ activeTab, setActiveTab }) => {
+  const tabs = [
+    { id: "pipelines", label: "Pipelines" },
+    { id: "deployments", label: "Deployments" },
+    { id: "repos", label: "Repositories" },
+    { id: "webhooks", label: "Webhook Events" }, // Add the new tab
+    { id: "slack", label: "Slack Channels" },
+    { id: "githubai", label: "GitHub AI" },
+  ];
+
   return (
-    <div className="flex space-x-1 rounded-xl bg-indigo-100 p-1 mb-6">
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "pipelines" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("pipelines")}
-      >
-        <Activity className="h-4 w-4 mr-2" />
-        Pipelines
-      </button>
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "repos" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("repos")}
-      >
-        <Github className="h-4 w-4 mr-2" />
-        Repositories
-      </button>
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "deployments" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("deployments")}
-      >
-        <Play className="h-4 w-4 mr-2" />
-        Deployments
-      </button>
-      {/* <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "dependencyGraph" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("dependencyGraph")}
-      >
-        <Share2 className="h-4 w-4 mr-2" />
-        Dependency Graph
-      </button> */}
-      <button
-        className={`w-full py-2.5 text-sm font-medium rounded-lg flex items-center justify-center ${
-          activeTab === "githubai" ? "bg-white text-indigo-700 shadow" : "text-indigo-600 hover:bg-white/[0.5]"
-        }`}
-        onClick={() => setActiveTab("githubai")}
-      >
-        <MessageSquare className="h-4 w-4 mr-2" />
-        GitHub AI
-      </button>
+    <div className="border-b border-gray-200 mb-6">
+      <nav className="-mb-px flex space-x-8">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            className={`
+              whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm
+              ${
+                activeTab === tab.id
+                  ? "border-indigo-500 text-indigo-600"
+                  : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+              }
+            `}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 };
