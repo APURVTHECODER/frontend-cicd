@@ -15,6 +15,7 @@ import {
   deleteRepo,
   fetchSlackChannels
 } from "./api/api";
+import TaskPrioritizationDashboard from "./components/TaskPrioritizationDashboard";
 
 const Dashboard = () => {
   const API_URL = import.meta.env.VITE_API_URL;
@@ -145,6 +146,7 @@ const Dashboard = () => {
         )}
         {activeTab === "webhooks" && <WebhookEventsDashboard />}
         {activeTab === "jira" && <JiraDashboard />} {/* Add the JiraDashboard component */}
+        {activeTab === "AI analysis" && <TaskPrioritizationDashboard/>}
       </div>
     </div>
   );

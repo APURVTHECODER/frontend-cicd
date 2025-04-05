@@ -7,6 +7,7 @@ const TabNavigation = ({ activeTab, setActiveTab }) => {
     { id: "repos", label: "Repositories" },
     { id: "webhooks", label: "Webhook Events" }, // Add the new tab
     { id: "jira", label: "Jira" }, // Added Jira tab
+    { id: "AI analysis", label: "AI analysis" }, // Added Jira tab
     { id: "slack", label: "Slack Channels" },
     { id: "githubai", label: "GitHub AI" },
   ];

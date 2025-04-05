@@ -24,6 +24,7 @@ import GithubLoginPage from "./pages/GithubLoginPage"; // Import your GitHub log
 import SlackNotifications from "./SlackNotifications"
 import WebhookEventsDashboard from "./components/WebhookEventsDashboard"
 import JiraDashboard from "./components/JiraDashboard"
+import TaskPrioritizationDashboard from "./components/TaskPrioritizationDashboard"
 
 function App() {
   return (
