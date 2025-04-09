@@ -170,21 +170,43 @@ export const fetchAllDeployments = async (branch = "all") => {
 // 🔥 Fetch GitHub Repo Details
 export const fetchRepoDetails = async () => {
   try {
-    console.log("🚀 Calling API: /repo-details"); // Debug log
     const response = await fetch(`${API_URL}/repo-details`, {
-      credentials: "include", // ✅ Include session cookies
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "..." }),
+      credentials: "include"
     });
 
-    if (!response.ok) throw new Error("Failed to fetch repository details");
-
     const data = await response.json();
-    console.log("✅ Repo Details Fetched:", data); // Debug log
-    return data;
+
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed with status ${response.status}`);
+    }
+
+    if (!data.data?.repos) {
+      throw new Error("Invalid data structure received from server");
+    }
+
+    return data.data.repos;
+
   } catch (error) {
-    console.error("❌ Error fetching repository details:", error);
-    return [];
+    console.error("Fetch error details:", {
+      message: error.message,
+      name: error.name,
+      stack: error.stack
+    });
+    
+    // You can add user-friendly messages here
+    const userMessage = error.message.includes("rate limit")
+      ? "GitHub API rate limit exceeded. Please try again later."
+      : error.message.includes("Authentication")
+      ? "Please re-authenticate with GitHub"
+      : "Failed to load repository data";
+    
+    throw new Error(userMessage);
   }
 };
+
 
 // 🔥 Fetch Debug Session (Useful for Debugging Auth)
 export const fetchDebugSession = async () => {
